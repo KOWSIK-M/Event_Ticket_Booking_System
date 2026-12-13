@@ -6,6 +6,7 @@ Use this as the working completion tracker. Check an item only after the feature
 
 - [x] Connect to persistent Supabase PostgreSQL; connection and schema validation succeeded.
 - [x] Define the user, event, and booking schema with versioned Flyway migrations (`V1`–`V3`), applied to Supabase.
+- [x] Add temporary Supabase demo accounts (one admin, two users); credentials are shared separately and are not stored in the repository.
 - [x] Store event ID, unique event code, name, venue, category, date/time, ticket price, and available seats.
 - [x] Register users and log them in.
 - [x] Secure protected endpoints with token-based authentication (JWT).

@@ -12,7 +12,7 @@ A full-stack event discovery and ticket booking application built for the Incuby
 
 ### Backend
 
-1. Use the project’s Supabase PostgreSQL database or another PostgreSQL database. Copy `booking/.env.example` as a reference and set `SUPABASE_DB_URL`, `SUPABASE_DB_USERNAME`, `SUPABASE_DB_PASSWORD`, and a `JWT_SECRET` of at least 32 bytes in your shell. Do not commit real credentials.
+1. Use the project’s Supabase PostgreSQL database or another PostgreSQL database. Copy `booking/.env.example` as a reference and set `SUPABASE_DB_URL`, `SUPABASE_DB_USERNAME`, `SUPABASE_DB_PASSWORD`, and a `JWT_SECRET` of at least 32 bytes in your shell. Set `FRONTEND_ORIGIN` if the frontend uses another origin. Do not commit real credentials.
 2. Flyway applies the versioned schema migrations on startup; Hibernate validates the schema and does not create/update tables.
 3. From `booking/`, run `./mvnw spring-boot:run` (Windows: `mvnw.cmd spring-boot:run`). Flyway applies the schema migration at startup.
 4. API base URL: `http://localhost:8080`. Auth endpoints are `/api/auth/register` and `/api/auth/login`.
@@ -33,6 +33,7 @@ Implemented so far: JWT registration/login, role-protected event administration 
 
 - Backend compile: passed with `mvnw -q -DskipTests compile`.
 - Supabase runtime startup: passed; Flyway applied versions 1–3 and Hibernate validated the mapped schema.
+- Manual auth smoke check: seeded admin signed in, authenticated `GET /api/events` returned HTTP 200, and the Vite origin preflight returned the configured CORS headers. The events table is currently empty.
 - Frontend production build: passed with `npm run build`.
 - Frontend lint: passed with `npm run lint`.
 - Backend behavior test suite: not implemented/run yet; build it in red-green-refactor slices before final submission.

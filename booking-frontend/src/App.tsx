@@ -34,7 +34,7 @@ function App() {
 
   async function auth(event: React.FormEvent) {
     event.preventDefault()
-    try { const result = await api<{ accessToken: string; email: string }>(`/api/auth/${register ? 'register' : 'login'}`, { method: 'POST', body: JSON.stringify({ email, password }) }); localStorage.setItem('ticket-token', result.accessToken); localStorage.setItem('ticket-email', result.email); setEmail(result.email); setAuthOpen(false); setPassword(''); toast.success(register ? 'Your account is ready' : 'Welcome back') }
+    try { const result = await api<{ accessToken: string; email: string }>(`/api/auth/${register ? 'register' : 'login'}`, { method: 'POST', body: JSON.stringify({ email, password }) }); localStorage.setItem('ticket-token', result.accessToken); localStorage.setItem('ticket-email', result.email); setEmail(result.email); setAuthOpen(false); setPassword(''); try { setEvents(await api<EventItem[]>('/api/events')); setConnected(true) } catch { /* Keep the preview listing if events are not available yet. */ } toast.success(register ? 'Your account is ready' : 'Welcome back') }
     catch (error) { toast.error(error instanceof Error ? error.message : 'Could not sign in') }
   }
   async function book(item: EventItem) {
