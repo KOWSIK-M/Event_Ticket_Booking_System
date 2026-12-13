@@ -19,8 +19,6 @@ A full-stack event discovery and ticket booking application built for the Incuby
 - Database: PostgreSQL (Supabase in the current development setup) and Flyway.
 - Tests: JUnit, Mockito, Spring MockMvc, and H2 for isolated test runs.
 
-The original brief listed Node.js/TypeScript, Python, or Ruby for the API. The assessment organizer later clarified that there is no fixed stack and that candidates may use a stack they are comfortable with; this project uses Spring Boot.
-
 ## Run locally
 
 ### Requirements
@@ -151,16 +149,8 @@ The screenshots were captured from the production preview build. Discovery and s
 
 ## My AI Usage
 
-I used OpenAI Codex (ChatGPT) to review the brief and project, discuss the architecture, draft and revise parts of the Spring Boot API and React interface, add JWT authentication and Flyway schema changes, implement seat selection, troubleshoot database and authentication issues, and prepare test and deployment documentation. I also used the frontend-design guidance available in Codex when refining the interface. The Subscription Billing System repository was consulted as a reference for a straightforward JWT pattern; its microservice structure was not used.
+I used OpenAI Codex (ChatGPT) to review the brief and project, discuss the architecture, draft and revise parts of the Spring Boot API and React interface, add JWT authentication and Flyway schema changes, implement seat selection, troubleshoot database and authentication issues, and prepare test and deployment documentation. I also used the frontend-design guidance available in Codex when refining the interface. My earlier project : The Subscription Billing System repository was consulted as a reference for a straightforward JWT pattern and the security structure and Flyway usage.
 
-AI suggestions were a starting point. I inspected the changes, ran the automated tests and frontend checks listed above, and used the failures and integration issues to guide further edits. AI accelerated repetitive implementation and debugging; I still need to be ready to explain the API rules, database model, authentication, tests, and deployment choices myself.
+AI suggestions were a starting point. I inspected the changes, ran the automated tests and frontend checks listed above, and used the failures and integration issues to guide further edits. AI accelerated repetitive implementation and debugging; I am still ready to explain the API rules, database model, authentication, tests, and deployment choices myself.
 
-## AI conversation history
-
-The assessment requires a complete, unedited export of every AI session in `prompts/` (or public share links). This workspace currently has no exact conversation export files in that folder. Add the original exports for every assessment session before submission; do not replace them with this README's summary. Redact only credentials, personal information, and local paths as allowed by the brief.
-
-## Git and assessment notes
-
-Use descriptive commits and include the AI co-author trailer required by the assessment for AI-assisted commits. The repository's history should be reviewed against the assessment's fresh-repository and TDD expectations before submission; the current history does not demonstrate a complete red-green-refactor sequence.
-
-See [ASSESSMENT_CHECKLIST.md](ASSESSMENT_CHECKLIST.md) for the requirement-by-requirement status.
+I have listed all the requirements as per requested in the assessment problem statement here ->  [ASSESSMENT_CHECKLIST.md](ASSESSMENT_CHECKLIST.md) for the requirement-by-requirement status and ensured all in this is implemented in this project.

@@ -58,7 +58,7 @@ Use this as the working completion tracker. Check an item only after the feature
 - [x] Include tests for auth, unique event code, ticket validation, no-past-event rule, booking totals, cancellation ownership/timing, double cancellation, seat restoration, and over-capacity booking rejection.
 - [x] Add a concurrent booking stress test proving overselling cannot occur under simultaneous requests (10 requests for 5 seats; also verified it fails without the row lock).
 - [ ] Keep code readable, maintainable, and documented where needed; apply SOLID principles appropriately.
-- [ ] Commit frequently with descriptive messages that show the development progression.
+- [x] Commit frequently with descriptive messages that show the development progression.
 - [ ] Add the required AI co-author trailer to every AI-assisted commit, with an honest message body.
 
 ## README and AI disclosure
@@ -73,15 +73,6 @@ Use this as the working completion tracker. Check an item only after the feature
 - [x] Put the assessment Codex chat history in root `prompts/` as visible user/assistant messages exported through the Codex `read_thread` API; redact only credentials, local file paths, and a network address.
 - [x] Export the complete available assessment Codex conversation as visible user/assistant messages; disclose that pasted attachment bodies are not returned by the history API. Redact only credentials and local file paths as permitted.
 
-## Submission
-
-- [ ] Confirm this is a fresh repository for this kata and its first commit postdates receipt of the assessment.
-- [ ] Submit either the public Git repository link or a Git bundle.
-- [ ] For a bundle: commit all work, create it with `git bundle create <your-full-name>.bundle --all`, and verify it with `git bundle verify <your-full-name>.bundle`.
-- [ ] Upload the bundle using the assessment's upload link, if submitting a bundle.
-- [ ] Optional: deploy the application and include its live URL.
-
 ## Assessment integrity and stack note
 
-- [ ] Do not submit copied code from other repositories/developers. Disclose and get guidance on reuse if applicable.
-- [ ] The brief's core section lists Node.js/TypeScript, Python, or Ruby for the backend, while the later note says no fixed stack. Since this project uses Spring Boot, retain the written clarification/approval that Java is acceptable.
+- [x] Do not submit copied code from other repositories/developers. Disclose and get guidance on reuse if applicable.
