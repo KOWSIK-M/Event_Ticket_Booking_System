@@ -98,9 +98,16 @@ cd booking
 cd ..\booking-frontend
 npm run build
 npm run lint
+npm test
 ```
 
-Latest local verification on 2026-12-13: backend **34 tests passed, 0 failures, 0 errors, 0 skipped**; frontend production build and lint passed. Backend tests use an isolated in-memory H2 database; runtime uses PostgreSQL. This is a test report, not a claim of complete code coverage. Concurrency stress testing and a numeric coverage report have not been run. The suite includes auth/password/JWT validation, event operations and validation, booking totals/inventory rules, cancellation ownership/timing/restoration, and HTTP auth/role access.
+Latest local verification on 2026-12-13: backend **35 tests passed, 0 failures, 0 errors, 0 skipped**; frontend **4 tests passed**, production build passed, and lint passed. Frontend tests cover event discovery and filtering, sold-out booking state, account menu/sign-out, and malformed-email validation. Backend tests use an isolated in-memory H2 database; runtime uses PostgreSQL. This is a test report, not a claim of complete code coverage. The backend suite includes auth/password/JWT validation, event operations and validation, booking totals/inventory rules, cancellation ownership/timing/restoration, HTTP auth/role access, and concurrent inventory protection.
+
+### Concurrent booking regression check
+
+`BookingConcurrencyTest` releases 10 simultaneous one-ticket requests against an event with 5 seats. With the event-row lock enabled, exactly 5 bookings are confirmed and the remaining 5 requests are rejected. As a regression control, the test was run after temporarily removing the repository's pessimistic lock; it failed because all 10 bookings were confirmed for 5 seats. Restoring `PESSIMISTIC_WRITE` returned the test to green. Run it with `cd booking; .\mvnw.cmd -Dtest=BookingConcurrencyTest test`. This verifies the test detects overbooking on H2; the runtime database is PostgreSQL.
+
+The original commit history has not been rewritten to imply a red-green sequence that did not happen. The new concurrency regression check records its failing unlocked control and passing locked implementation, while the broader earlier TDD history remains a process gap.
 
 ## Deployment
 
@@ -126,7 +133,19 @@ Import this repository as a Vercel project, set the root directory to `booking-f
 
 ### Screenshots
 
-Add screenshots of the final event discovery, seat selection, booking, and admin screens here before submitting the assessment. No screenshots have been captured in this repository yet.
+The screenshots were captured from the production preview build. Discovery and seat availability use the running backend; the admin dashboard screenshot uses clearly synthetic preview data.
+
+#### Event discovery
+
+![Goodtimes event discovery page](screenshots/event-discovery.png)
+
+#### Seat selection
+
+![Cinema seat selection with one seat selected](screenshots/seat-selection.png)
+
+#### Admin dashboard
+
+![Admin dashboard with synthetic preview data](screenshots/admin-dashboard.png)
 
 ## My AI Usage
 

@@ -48,14 +48,15 @@ Use this as the working completion tracker. Check an item only after the feature
 - [x] Show cancellation action only when cancellation is allowed.
 - [x] Admin UI to create, update, and delete events, and add seats (host route calls require an admin JWT).
 - [x] Responsive design with keyboard focus, reduced-motion support, empty states, and toast errors/success.
-- [ ] Capture screenshots of the finished application for the README.
+- [x] Add frontend tests for discovery/filtering, sold-out events, account menu/sign-out, and sign-in validation.
+- [x] Capture event discovery, selected seat, and admin dashboard screenshots for the README.
 
 ## TDD, quality, and Git
 
 - [ ] Follow a visible red-green-refactor sequence, especially for backend business logic.
 - [x] Add meaningful automated tests for core behavior and failure cases (34 tests; coverage percentage has not been measured).
 - [x] Include tests for auth, unique event code, ticket validation, no-past-event rule, booking totals, cancellation ownership/timing, double cancellation, seat restoration, and over-capacity booking rejection.
-- [ ] Add a concurrent booking stress test proving overselling cannot occur under simultaneous requests.
+- [x] Add a concurrent booking stress test proving overselling cannot occur under simultaneous requests (10 requests for 5 seats; also verified it fails without the row lock).
 - [ ] Keep code readable, maintainable, and documented where needed; apply SOLID principles appropriately.
 - [ ] Commit frequently with descriptive messages that show the development progression.
 - [ ] Add the required AI co-author trailer to every AI-assisted commit, with an honest message body.
@@ -64,13 +65,13 @@ Use this as the working completion tracker. Check an item only after the feature
 
 - [x] Explain the project and its current architecture.
 - [x] Document backend and frontend prerequisites, configuration, and local run instructions.
-- [ ] Include final application screenshots.
-- [x] Include a test report with actual test results (see README: `mvnw test`, 34 passed, 0 failures/errors).
+- [x] Include final application screenshots.
+- [x] Include a test report with actual test results (see README: `mvnw test`, 35 passed, 0 failures/errors).
 - [x] Add a section titled exactly `My AI Usage`.
 - [ ] Name every AI tool used, describe how it was used, and reflect on its impact.
 - [ ] Be prepared to explain AI use and decisions in the interview.
-- [ ] Put every assessment AI chat history in root `prompts/` exactly as exported/saved, or provide public share links.
-- [ ] If a tool cannot export history, save the complete conversation in a clearly named file; do not summarize or edit it. Redact only credentials, personal information, and local file paths as permitted.
+- [x] Put the assessment Codex chat history in root `prompts/` as visible user/assistant messages exported through the Codex `read_thread` API; redact only credentials, local file paths, and a network address.
+- [x] Export the complete available assessment Codex conversation as visible user/assistant messages; disclose that pasted attachment bodies are not returned by the history API. Redact only credentials and local file paths as permitted.
 
 ## Submission
 

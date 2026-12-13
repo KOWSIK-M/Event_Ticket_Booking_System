@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
-import { Bell, CalendarDays, ChevronDown, ChevronRight, Compass, MapPin, Search, Ticket, UserRound } from 'lucide-react'
+import { Bell, CalendarDays, ChevronDown, ChevronRight, Compass, LogOut, MapPin, Search, Ticket, UserRound } from 'lucide-react'
 import { Toaster, toast } from 'sonner'
 import { api, ApiError } from './lib/api'
 import './App.css'
@@ -44,6 +44,7 @@ function App() {
   const [authError, setAuthError] = useState('')
   const [password, setPassword] = useState('')
   const [showPassword, setShowPassword] = useState(false)
+  const [accountMenuOpen, setAccountMenuOpen] = useState(false)
   const [editing, setEditing] = useState<EventItem | null>(null)
   const [seatEvent, setSeatEvent] = useState<EventItem | null>(null)
   const [seatMap, setSeatMap] = useState<SeatMap | null>(null)
@@ -192,12 +193,20 @@ function App() {
       </nav>
       <div className="top-actions"><span className="location"><MapPin size={15}/> Bengaluru <ChevronDown size={13}/></span>
         <button className="icon-button" aria-label="Notifications" onClick={() => toast('You’re all caught up')}><Bell size={17}/></button>
-        {email ? <button className="profile-chip" onClick={logout}><span className="avatar">{email[0]?.toUpperCase()}</span>{email.split('@')[0]} · Sign out</button> : <button className="sign-in" onClick={openSignIn}><UserRound size={15}/> Sign in</button>}
+        {email ? <div className="account-menu">
+          <button className="profile-trigger" aria-label={`Account menu for ${email}`} aria-expanded={accountMenuOpen} aria-controls="account-popover" onClick={() => setAccountMenuOpen(open => !open)}>
+            <span className="avatar"><UserRound size={17} aria-hidden="true"/></span><span className="profile-name">{email.split('@')[0]}</span><ChevronDown size={14} aria-hidden="true"/>
+          </button>
+          {accountMenuOpen && <div className="account-popover" id="account-popover" aria-label="Account options">
+            <span className="account-email">{email}</span><span className="account-role">{role === 'ADMIN' ? 'Administrator' : 'Ticket holder'}</span>
+            <button className="sign-out-button" onClick={() => { logout(); setAccountMenuOpen(false) }}><LogOut size={15} aria-hidden="true"/> Sign out</button>
+          </div>}
+        </div> : <button className="sign-in" onClick={openSignIn}><UserRound size={15}/> Sign in</button>}
       </div>
     </header>
 
     {page === 'discover' && <main id="top">
-      <section className="hero"><div className="hero-copy"><div className="hero-kicker"><i/> YOUR CITY, OUT OF OFFICE</div><h1>Make room for<br/><em>good times.</em></h1><p>Small plans make big stories. Find the things worth stepping out for.</p><button className="hero-cta" onClick={() => document.getElementById('events')?.scrollIntoView({ behavior: 'smooth' })}>Find your next thing <ChevronRight size={16}/></button><div className="hero-social"><span className="avatar-stack"><i>R</i><i>M</i><i>A</i></span> Join 2,400+ people making plans</div></div><div className="hero-art"><img src={sample[0].image} alt="A crowd enjoying live music"/><div className="art-tag"><span>✳</span><b>Worth leaving home for<small>Find your people out there</small></b></div><small className="art-index">A LOCAL FAVOURITE</small></div></section>
+      <section className="hero"><div className="hero-copy"><div className="hero-kicker"><i/> YOUR CITY, OUT OF OFFICE</div><h1>Make room for<br/><em>good times.</em></h1><p>Small plans make big stories. Find the things worth stepping out for.</p><button className="hero-cta" onClick={() => document.getElementById('events')?.scrollIntoView({ behavior: 'smooth' })}>Find your next thing <ChevronRight size={16}/></button><div className="hero-social"><span className="avatar-stack"><i>R</i><i>M</i><i>A</i></span> Join 2,400+ people making plans</div></div><div className="hero-art"><img src={sample[0].image} alt="A crowd enjoying live music"/><div className="art-tag"><b>Worth leaving home for<small>Find your people out there</small></b></div><small className="art-index">A LOCAL FAVOURITE</small></div></section>
       <div className="ticker"><div>LIVE MUSIC <i>✳</i> GOOD FOOD <i>✳</i> NEW PEOPLE <i>✳</i> SMALL JOYS <i>✳</i> LIVE MUSIC <i>✳</i></div></div>
       <section id="events" className="events-section">
         <div className="section-heading"><div><div className="overline"><Compass size={14}/> THE CITY IS YOURS</div><h2>Find your kind of <em>weekend.</em></h2></div><span className="event-count">{String(visible.length).padStart(2, '0')} things to do</span></div>
