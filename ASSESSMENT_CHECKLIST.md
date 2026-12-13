@@ -53,8 +53,9 @@ Use this as the working completion tracker. Check an item only after the feature
 ## TDD, quality, and Git
 
 - [ ] Follow a visible red-green-refactor sequence, especially for backend business logic.
-- [ ] Add meaningful automated tests with high coverage of core behavior and failure cases.
-- [ ] Include tests for auth, unique event code, ticket validation, no-past-event rule, booking totals, cancellation ownership/timing, double cancellation, and seat restoration/overselling.
+- [x] Add meaningful automated tests for core behavior and failure cases (34 tests; coverage percentage has not been measured).
+- [x] Include tests for auth, unique event code, ticket validation, no-past-event rule, booking totals, cancellation ownership/timing, double cancellation, seat restoration, and over-capacity booking rejection.
+- [ ] Add a concurrent booking stress test proving overselling cannot occur under simultaneous requests.
 - [ ] Keep code readable, maintainable, and documented where needed; apply SOLID principles appropriately.
 - [ ] Commit frequently with descriptive messages that show the development progression.
 - [ ] Add the required AI co-author trailer to every AI-assisted commit, with an honest message body.
@@ -64,7 +65,7 @@ Use this as the working completion tracker. Check an item only after the feature
 - [x] Explain the project and its current architecture.
 - [x] Document backend and frontend prerequisites, configuration, and local run instructions.
 - [ ] Include final application screenshots.
-- [ ] Include a test report with actual test results.
+- [x] Include a test report with actual test results (see README: `mvnw test`, 34 passed, 0 failures/errors).
 - [x] Add a section titled exactly `My AI Usage`.
 - [ ] Name every AI tool used, describe how it was used, and reflect on its impact.
 - [ ] Be prepared to explain AI use and decisions in the interview.

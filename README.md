@@ -1,56 +1,128 @@
 # Goodtimes — Event Ticket Booking
 
-A full-stack event discovery and ticket booking application built for the Incubyte TDD assessment.
+A full-stack event discovery and ticket booking application built for the Incubyte assessment. Users can search events, choose seats from a theater-style map, book tickets, and manage their bookings. Administrators can manage events and seat inventory.
 
-## Stack
+## Features
 
-- Backend: Java 17, Spring Boot, Spring Security, Spring Data JPA, JWT (JJWT)
-- Database: PostgreSQL with Flyway migrations
-- Frontend: React, TypeScript, Vite, Tailwind CSS 4, Sonner notifications
+- React single-page interface with responsive event discovery, search, sign-in/sign-up, user bookings, and admin tools.
+- Theater-style seat map with available, selected, and booked seats.
+- REST API with JWT authentication and role-based access for administrators.
+- PostgreSQL persistence with Flyway migrations; booking inventory changes are transactional.
+- Booking totals preserve the ticket price at booking time; cancellation restores seats when allowed.
+- GitHub Actions scheduled health ping for the Render API (setup described below).
+
+## Technology
+
+- Frontend: React 19, TypeScript, Vite, Tailwind CSS 4, Sonner.
+- Backend: Java 17, Spring Boot, Spring Security, Spring Data JPA, JJWT.
+- Database: PostgreSQL (Supabase in the current development setup) and Flyway.
+- Tests: JUnit, Mockito, Spring MockMvc, and H2 for isolated test runs.
+
+The original brief listed Node.js/TypeScript, Python, or Ruby for the API. The assessment organizer later clarified that there is no fixed stack and that candidates may use a stack they are comfortable with; this project uses Spring Boot.
 
 ## Run locally
 
+### Requirements
+
+- Java 17+
+- Node.js and npm
+- PostgreSQL database (Supabase or local PostgreSQL)
+
 ### Backend
 
-1. Use the project’s Supabase PostgreSQL database or another PostgreSQL database. Copy `booking/.env.example` as a reference and set `SUPABASE_DB_URL`, `SUPABASE_DB_USERNAME`, `SUPABASE_DB_PASSWORD`, and a `JWT_SECRET` of at least 32 bytes in your shell. Set `FRONTEND_ORIGIN` if the frontend uses another origin. Do not commit real credentials.
-2. Flyway applies the versioned schema migrations on startup; Hibernate validates the schema and does not create/update tables.
-3. From `booking/`, run `./mvnw spring-boot:run` (Windows: `mvnw.cmd spring-boot:run`). Flyway applies the schema migration at startup.
-4. API base URL: `http://localhost:8080`. Auth endpoints are `/api/auth/register` and `/api/auth/login`.
+1. Copy `booking/.env.example` to `booking/.env` and fill in the database password and a private JWT secret. Spring Boot does not automatically load `.env`, so export these values in your shell or add them to your IDE run configuration. Do not commit real credentials.
+2. Set `SUPABASE_DB_URL`, `SUPABASE_DB_USERNAME`, `SUPABASE_DB_PASSWORD`, and `JWT_SECRET`. Set `FRONTEND_ORIGIN` if the frontend does not run at `http://localhost:5173`.
+3. From `booking/`, start the service:
 
-New accounts receive the `USER` role. Admin roles must be assigned through a controlled database/admin provisioning step; public registration cannot set the role. Admin API routes require a JWT with the admin role.
+   ```powershell
+   .\mvnw.cmd spring-boot:run
+   ```
+
+   On macOS/Linux, use `./mvnw spring-boot:run`.
+4. The API is available at `http://localhost:8080`. Flyway applies migrations at startup; Hibernate validates the schema.
+
+New signups receive the `USER` role. Public signup cannot grant admin access; assign admin roles through a controlled database/admin provisioning step.
 
 ### Frontend
 
-1. From `booking-frontend/`, run `npm install`.
-2. Optionally set `VITE_API_URL` (defaults to `http://localhost:8080`).
-3. Run `npm run dev` and open the URL printed by Vite.
+1. In `booking-frontend/`, install dependencies and configure the API URL if needed:
 
-The discovery screen uses clearly labeled sample preview events while the API is unavailable. Live event, booking, and authentication calls use the backend endpoints.
+   ```sh
+   npm install
+   # Optional: set VITE_API_URL=http://localhost:8080
+   npm run dev
+   ```
+2. Open the local URL printed by Vite.
 
-## Current implementation and verification
+## API overview
 
-Implemented so far: JWT registration/login, role-protected event administration endpoints, upcoming event listing/search, booking/cancellation endpoints, seat locking, versioned Flyway migrations for users/events/bookings, Supabase connection configuration, and the event discovery/auth/booking frontend foundation.
+All routes are under `/api`. `Authorization: Bearer <JWT>` is required for protected routes.
 
-- Backend compile: passed with `mvnw -q -DskipTests compile`.
-- Supabase runtime startup: passed; Flyway applied versions 1–3 and Hibernate validated the mapped schema.
-- Manual auth smoke check: seeded admin signed in, authenticated `GET /api/events` returned HTTP 200, and the Vite origin preflight returned the configured CORS headers. The events table is currently empty.
-- Frontend production build: passed with `npm run build`.
-- Frontend lint: passed with `npm run lint`.
-- Backend behavior test suite: not implemented/run yet; build it in red-green-refactor slices before final submission.
-- Screenshots: add final application screenshots here before submission.
+| Method | Route | Access | Purpose |
+| --- | --- | --- | --- |
+| POST | `/auth/register` | Public | Register a user |
+| POST | `/auth/login` | Public | Sign in and receive a JWT |
+| GET | `/events` | Public | List upcoming events |
+| GET | `/events/search` | Public | Search and filter events |
+| GET | `/events/{id}/seats` | Public | Read seat availability |
+| POST | `/events` | Admin | Create an event |
+| PUT | `/events/{id}` | Admin | Update an event |
+| DELETE | `/events/{id}` | Admin | Delete an event |
+| POST | `/events/{id}/add-seats` | Admin | Increase seat inventory |
+| POST | `/events/{id}/book` | User | Book tickets (request includes ticket count and selected seat numbers) |
+| GET | `/bookings/me` | User | List the signed-in user's bookings |
+| POST | `/bookings/{id}/cancel` | Booking owner | Cancel before the event starts |
+
+The API rejects duplicate event codes, invalid ticket counts, sold-out or past events, unavailable seats, unauthorized booking cancellation, and repeated cancellation. A successful booking records the user, event, selected seats, ticket count, price total, timestamp, and status.
+
+## Database migrations
+
+Flyway migrations are in `booking/src/main/resources/db/migration`. They create the account, event, booking, and seat-booking schema. Schema changes should be added as new versioned migrations rather than editing migrations already applied to a shared database.
+
+## Verification
+
+Run the checks from the repository root:
+
+```powershell
+cd booking
+.\mvnw.cmd test
+cd ..\booking-frontend
+npm run build
+npm run lint
+```
+
+Latest local verification on 2026-12-13: backend **34 tests passed, 0 failures, 0 errors, 0 skipped**; frontend production build and lint passed. Backend tests use an isolated in-memory H2 database; runtime uses PostgreSQL. This is a test report, not a claim of complete code coverage. Concurrency stress testing and a numeric coverage report have not been run. The suite includes auth/password/JWT validation, event operations and validation, booking totals/inventory rules, cancellation ownership/timing/restoration, and HTTP auth/role access.
+
+## Deployment
+
+Deployment configuration is included for a Docker-based Render backend and a Vercel frontend rooted at `booking-frontend/`.
+
+### Render backend
+
+Create a Render Blueprint from this repository and select `render.yaml`. Configure its prompted secrets: `SUPABASE_DB_URL`, `SUPABASE_DB_USERNAME`, `SUPABASE_DB_PASSWORD`, and `FRONTEND_ORIGIN` (the deployed Vercel origin). `JWT_SECRET` is generated by the Blueprint. After the first deploy, copy the public API URL into the frontend's `VITE_API_URL` and redeploy Vercel.
+
+On Render's Free plan, a service may spin down after 15 minutes without inbound requests, and its next request can wait about a minute while it starts. The scheduled workflow at `.github/workflows/render-keepalive.yml` requests `/actuator/health` every 10 minutes. Add the GitHub Actions repository secret `RENDER_HEALTH_URL` with the full health URL, for example `https://<render-service>.onrender.com/actuator/health`, and enable Actions for the repository. GitHub scheduled runs can be delayed or skipped, and Render can restart or suspend a Free service independently, so this is a best-effort keep-warm ping, not an uptime guarantee. A paid Render instance does not spin down on idle.
+
+### Vercel frontend
+
+Import this repository as a Vercel project, set the root directory to `booking-frontend`, use the Vite framework defaults, and add `VITE_API_URL` with the Render API origin. Configure the Render `FRONTEND_ORIGIN` to the resulting Vercel origin for browser CORS. Deploy the frontend after both values are set.
+
+### Screenshots
+
+Add screenshots of the final event discovery, seat selection, booking, and admin screens here before submitting the assessment. No screenshots have been captured in this repository yet.
 
 ## My AI Usage
 
-I used OpenAI Codex (ChatGPT) to review the assessment and project boilerplate, plan the application structure, draft and refine authentication, event and booking backend code, create the initial Flyway schema, and build the React interface. I reviewed the generated changes and ran the compile, frontend build, and lint checks listed above. I also consulted Anthropic's `frontend-design` skill for visual design guidance and the React best-practices guidance for component and accessibility decisions.
+I used OpenAI Codex (ChatGPT) to review the brief and project, discuss the architecture, draft and revise parts of the Spring Boot API and React interface, add JWT authentication and Flyway schema changes, implement seat selection, troubleshoot database and authentication issues, and prepare test and deployment documentation. I also used the frontend-design guidance available in Codex when refining the interface. The Subscription Billing System repository was consulted as a reference for a straightforward JWT pattern; its microservice structure was not used.
 
-I reviewed my earlier Subscription Billing System project as a reference for a simple JWT approach. The assessment code here is implemented as one Spring Boot application rather than copying its microservice layout. I will be prepared to explain that reference and the implementation choices in the interview.
-
-Reflection: replace this paragraph with your own account of what AI sped up, what you changed after reviewing its suggestions, and what you learned. Keep the reflection truthful and specific to your experience.
+AI suggestions were a starting point. I inspected the changes, ran the automated tests and frontend checks listed above, and used the failures and integration issues to guide further edits. AI accelerated repetitive implementation and debugging; I still need to be ready to explain the API rules, database model, authentication, tests, and deployment choices myself.
 
 ## AI conversation history
 
-The assessment requires every AI conversation used for this project to be preserved in `prompts/` exactly as exported, or as public share links. This workspace does not have an automatic conversation export in the repository. Add the complete, unedited exports for every assessment session before submission. Do not submit a summary in their place. Redact only credentials, personal information, and local paths as the assessment permits.
+The assessment requires a complete, unedited export of every AI session in `prompts/` (or public share links). This workspace currently has no exact conversation export files in that folder. Add the original exports for every assessment session before submission; do not replace them with this README's summary. Redact only credentials, personal information, and local paths as allowed by the brief.
 
-## Assessment checklist
+## Git and assessment notes
 
-Track requirements in [ASSESSMENT_CHECKLIST.md](ASSESSMENT_CHECKLIST.md). Items that are not yet implemented or verified remain unchecked.
+Use descriptive commits and include the AI co-author trailer required by the assessment for AI-assisted commits. The repository's history should be reviewed against the assessment's fresh-repository and TDD expectations before submission; the current history does not demonstrate a complete red-green-refactor sequence.
+
+See [ASSESSMENT_CHECKLIST.md](ASSESSMENT_CHECKLIST.md) for the requirement-by-requirement status.

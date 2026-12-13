@@ -4,6 +4,7 @@ import com.incubyte.booking.auth.dto.*;
 import com.incubyte.booking.auth.service.AuthService;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
+import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
@@ -18,4 +19,7 @@ public class AuthController {
 
     @PostMapping("/login")
     public AuthResponse login(@Valid @RequestBody LoginRequest request) { return auth.login(request); }
+
+    @GetMapping("/me")
+    public AccountResponse currentAccount(Authentication authentication) { return auth.currentAccount(authentication.getName()); }
 }

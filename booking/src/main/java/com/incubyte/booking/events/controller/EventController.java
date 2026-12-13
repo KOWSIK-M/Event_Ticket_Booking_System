@@ -13,6 +13,7 @@ public class EventController {
  private final EventService service;
  public EventController(EventService service){this.service=service;}
  @GetMapping public List<EventResponse> upcoming(){return service.upcoming();}
+ @GetMapping("/manage") @PreAuthorize("hasRole('ADMIN')") public List<EventResponse> allForAdmin(){return service.allForAdmin();}
  @GetMapping("/search") public List<EventResponse> search(@RequestParam(required=false)String name,@RequestParam(required=false)String venue,@RequestParam(required=false)String category,@RequestParam(required=false)@DateTimeFormat(iso=DateTimeFormat.ISO.DATE_TIME)LocalDateTime from,@RequestParam(required=false)@DateTimeFormat(iso=DateTimeFormat.ISO.DATE_TIME)LocalDateTime to,@RequestParam(required=false)BigDecimal minPrice,@RequestParam(required=false)BigDecimal maxPrice){return service.search(name,venue,category,from,to,minPrice,maxPrice);}
  @PostMapping @PreAuthorize("hasRole('ADMIN')") public EventResponse create(@Valid @RequestBody EventRequest request){return service.create(request);}
  @PutMapping("/{id}") @PreAuthorize("hasRole('ADMIN')") public EventResponse update(@PathVariable Long id,@Valid @RequestBody EventRequest request){return service.update(id,request);}

@@ -1,0 +1,23 @@
+name: Keep Render API warm
+
+on:
+  schedule:
+    - cron: "*/10 * * * *"
+  workflow_dispatch:
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - name: Check Render health endpoint
+        env:
+          RENDER_HEALTH_URL: ${{ secrets.RENDER_HEALTH_URL }}
+        run: |
+          if [ -z "$RENDER_HEALTH_URL" ]; then
+            echo "Set the RENDER_HEALTH_URL repository secret to the Render /actuator/health URL."
+            exit 1
+          fi
+          curl --fail --silent --show-error --location \
+            --retry 8 --retry-all-errors --retry-delay 15 --max-time 180 \
+            "$RENDER_HEALTH_URL"
