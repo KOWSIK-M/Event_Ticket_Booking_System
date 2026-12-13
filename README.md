@@ -12,8 +12,8 @@ A full-stack event discovery and ticket booking application built for the Incuby
 
 ### Backend
 
-1. Start PostgreSQL and create a database named `ticket_booking` (or set `DB_URL`).
-2. Configure `DB_USERNAME`, `DB_PASSWORD`, and a `JWT_SECRET` of at least 32 bytes. The checked-in JWT fallback is for local development only.
+1. Use the project’s Supabase PostgreSQL database or another PostgreSQL database. Copy `booking/.env.example` as a reference and set `SUPABASE_DB_URL`, `SUPABASE_DB_USERNAME`, `SUPABASE_DB_PASSWORD`, and a `JWT_SECRET` of at least 32 bytes in your shell. Do not commit real credentials.
+2. Flyway applies the versioned schema migrations on startup; Hibernate validates the schema and does not create/update tables.
 3. From `booking/`, run `./mvnw spring-boot:run` (Windows: `mvnw.cmd spring-boot:run`). Flyway applies the schema migration at startup.
 4. API base URL: `http://localhost:8080`. Auth endpoints are `/api/auth/register` and `/api/auth/login`.
 
@@ -29,9 +29,10 @@ The discovery screen uses clearly labeled sample preview events while the API is
 
 ## Current implementation and verification
 
-Implemented so far: JWT registration/login, role-protected event administration endpoints, upcoming event listing/search, booking/cancellation endpoints, seat locking, initial Flyway schema, and the event discovery/auth/booking frontend foundation.
+Implemented so far: JWT registration/login, role-protected event administration endpoints, upcoming event listing/search, booking/cancellation endpoints, seat locking, versioned Flyway migrations for users/events/bookings, Supabase connection configuration, and the event discovery/auth/booking frontend foundation.
 
 - Backend compile: passed with `mvnw -q -DskipTests compile`.
+- Supabase runtime startup: passed; Flyway applied versions 1–3 and Hibernate validated the mapped schema.
 - Frontend production build: passed with `npm run build`.
 - Frontend lint: passed with `npm run lint`.
 - Backend behavior test suite: not implemented/run yet; build it in red-green-refactor slices before final submission.

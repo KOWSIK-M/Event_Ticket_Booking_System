@@ -4,8 +4,8 @@ Use this as the working completion tracker. Check an item only after the feature
 
 ## Backend API and data
 
-- [x] Configure connection to a persistent database (not in-memory); local DB still needs provisioning documentation.
-- [x] Define and migrate the user, event, and booking schema.
+- [x] Connect to persistent Supabase PostgreSQL; connection and schema validation succeeded.
+- [x] Define the user, event, and booking schema with versioned Flyway migrations (`V1`–`V3`), applied to Supabase.
 - [x] Store event ID, unique event code, name, venue, category, date/time, ticket price, and available seats.
 - [x] Register users and log them in.
 - [x] Secure protected endpoints with token-based authentication (JWT).
