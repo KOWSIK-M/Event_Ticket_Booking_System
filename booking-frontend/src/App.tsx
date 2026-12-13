@@ -1,122 +1,64 @@
-import { useState } from 'react'
-import heroImg from './assets/hero.png'
-import reactLogo from './assets/react.svg'
-import viteLogo from './assets/vite.svg'
+import { useEffect, useMemo, useState } from 'react'
+import { Bell, CalendarDays, ChevronDown, ChevronRight, Compass, MapPin, Search, Ticket, UserRound } from 'lucide-react'
+import { Toaster, toast } from 'sonner'
 import './App.css'
 
-function App() {
-  const [count, setCount] = useState(0)
-
-  return (
-    <>
-      <section id="center">
-        <div className="hero">
-          <img src={heroImg} className="base" width="170" height="179" alt="" />
-          <img src={reactLogo} className="framework" alt="React logo" />
-          <img src={viteLogo} className="vite" alt="Vite logo" />
-        </div>
-        <div>
-          <h1>Get started</h1>
-          <p>
-            Edit <code>src/App.tsx</code> and save to test <code>HMR</code>
-          </p>
-        </div>
-        <button
-          type="button"
-          className="counter"
-          onClick={() => setCount((count) => count + 1)}
-        >
-          Count is {count}
-        </button>
-      </section>
-
-      <div className="ticks"></div>
-
-      <section id="next-steps">
-        <div id="docs">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#documentation-icon"></use>
-          </svg>
-          <h2>Documentation</h2>
-          <p>Your questions, answered</p>
-          <ul>
-            <li>
-              <a href="https://vite.dev/" target="_blank">
-                <img className="logo" src={viteLogo} alt="" />
-                Explore Vite
-              </a>
-            </li>
-            <li>
-              <a href="https://react.dev/" target="_blank">
-                <img className="button-icon" src={reactLogo} alt="" />
-                Learn more
-              </a>
-            </li>
-          </ul>
-        </div>
-        <div id="social">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#social-icon"></use>
-          </svg>
-          <h2>Connect with us</h2>
-          <p>Join the Vite community</p>
-          <ul>
-            <li>
-              <a href="https://github.com/vitejs/vite" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#github-icon"></use>
-                </svg>
-                GitHub
-              </a>
-            </li>
-            <li>
-              <a href="https://chat.vite.dev/" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#discord-icon"></use>
-                </svg>
-                Discord
-              </a>
-            </li>
-            <li>
-              <a href="https://x.com/vite_js" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#x-icon"></use>
-                </svg>
-                X.com
-              </a>
-            </li>
-            <li>
-              <a href="https://bsky.app/profile/vite.dev" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#bluesky-icon"></use>
-                </svg>
-                Bluesky
-              </a>
-            </li>
-          </ul>
-        </div>
-      </section>
-
-      <div className="ticks"></div>
-      <section id="spacer"></section>
-    </>
-  )
+type EventItem = { id: number; eventCode: string; name: string; venue: string; category: string; dateTime: string; ticketPrice: number; availableSeats: number; image: string; color: string }
+type Booking = { id: number; event: EventItem; tickets: number; totalPrice: number; status: 'CONFIRMED' | 'CANCELLED' }
+const API = import.meta.env.VITE_API_URL ?? 'http://localhost:8080'
+const sample: EventItem[] = [
+  { id: 1, eventCode: 'AFTERGLOW-26', name: 'Afterglow Sessions', venue: 'Jawaharlal Nehru Stadium, Delhi', category: 'Music', dateTime: '2026-12-20T18:30:00+05:30', ticketPrice: 1499, availableSeats: 126, color: '#cf593c', image: 'https://images.unsplash.com/photo-1501386761578-eac5c94b800a?auto=format&fit=crop&w=1200&q=85' },
+  { id: 2, eventCode: 'SUNDAY-MARKET', name: 'Sunday Social Market', venue: 'Bandra Reclamation, Mumbai', category: 'Community', dateTime: '2026-12-22T10:00:00+05:30', ticketPrice: 299, availableSeats: 84, color: '#a6b4a1', image: 'https://images.unsplash.com/photo-1511795409834-ef04bbd61622?auto=format&fit=crop&w=900&q=80' },
+  { id: 3, eventCode: 'FRAME-BY-FRAME', name: 'Frame by Frame: Indie Film Night', venue: 'PVR Maison, Mumbai', category: 'Film', dateTime: '2026-12-24T19:00:00+05:30', ticketPrice: 450, availableSeats: 42, color: '#d6b58b', image: 'https://images.unsplash.com/photo-1489599849927-2ee91cede3ba?auto=format&fit=crop&w=900&q=80' },
+  { id: 4, eventCode: 'SLOW-SUNDAY', name: 'Slow Sunday: Pottery & Chai', venue: 'The Courtyard, Bengaluru', category: 'Workshop', dateTime: '2026-12-28T11:00:00+05:30', ticketPrice: 850, availableSeats: 0, color: '#c3a4b4', image: 'https://images.unsplash.com/photo-1565193298595-6c5c2a6ca9a3?auto=format&fit=crop&w=900&q=80' },
+]
+async function api<T>(path: string, init?: RequestInit): Promise<T> {
+  const token = localStorage.getItem('ticket-token')
+  const response = await fetch(`${API}${path}`, { ...init, headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: `Bearer ${token}` } : {}), ...init?.headers } })
+  if (!response.ok) throw new Error((await response.text()) || `Request failed (${response.status})`)
+  return response.status === 204 ? undefined as T : response.json()
 }
+const dateLabel = (date: string) => new Intl.DateTimeFormat('en-IN', { weekday: 'short', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' }).format(new Date(date))
+const priceLabel = (price: number) => new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 0 }).format(price)
 
+function App() {
+  const [events, setEvents] = useState(sample), [bookings, setBookings] = useState<Booking[]>([])
+  const [query, setQuery] = useState(''), [category, setCategory] = useState('All events'), [page, setPage] = useState<'discover' | 'tickets' | 'host'>('discover')
+  const [priceCap, setPriceCap] = useState(5000), [fromDate, setFromDate] = useState(''), [toDate, setToDate] = useState('')
+  const [email, setEmail] = useState(localStorage.getItem('ticket-email') ?? ''), [password, setPassword] = useState('')
+  const [editing, setEditing] = useState<EventItem | null>(null)
+  const [authOpen, setAuthOpen] = useState(false), [register, setRegister] = useState(false), [count, setCount] = useState<Record<number, number>>({}), [connected, setConnected] = useState(false)
+  useEffect(() => { api<EventItem[]>('/api/events').then(rows => { setEvents(rows); setConnected(true) }).catch(() => setConnected(false)) }, [])
+  useEffect(() => { if (localStorage.getItem('ticket-token')) api<Booking[]>('/api/bookings/me').then(setBookings).catch(() => {}) }, [email])
+  const visible = useMemo(() => events.filter(item => { const date = item.dateTime.slice(0, 10); return (`${item.name} ${item.venue} ${item.category}`).toLowerCase().includes(query.toLowerCase()) && (category === 'All events' || item.category.toLowerCase() === category.toLowerCase()) && item.ticketPrice <= priceCap && (!fromDate || date >= fromDate) && (!toDate || date <= toDate) }), [events, query, category, priceCap, fromDate, toDate])
+
+  async function auth(event: React.FormEvent) {
+    event.preventDefault()
+    try { const result = await api<{ accessToken: string; email: string }>(`/api/auth/${register ? 'register' : 'login'}`, { method: 'POST', body: JSON.stringify({ email, password }) }); localStorage.setItem('ticket-token', result.accessToken); localStorage.setItem('ticket-email', result.email); setEmail(result.email); setAuthOpen(false); setPassword(''); toast.success(register ? 'Your account is ready' : 'Welcome back') }
+    catch (error) { toast.error(error instanceof Error ? error.message : 'Could not sign in') }
+  }
+  async function book(item: EventItem) {
+    if (!localStorage.getItem('ticket-token')) { setAuthOpen(true); toast('Sign in to reserve your seats'); return }
+    try { await api(`/api/events/${item.id}/book`, { method: 'POST', body: JSON.stringify({ tickets: count[item.id] || 1 }) }); toast.success('Seats reserved', { description: item.name }); const [rows, mine] = await Promise.all([api<EventItem[]>('/api/events'), api<Booking[]>('/api/bookings/me')]); setEvents(rows); setBookings(mine) }
+    catch (error) { toast.error(error instanceof Error ? error.message : 'Booking failed') }
+  }
+  async function cancel(id: number) { try { await api(`/api/bookings/${id}/cancel`, { method: 'POST' }); setBookings(rows => rows.map(row => row.id === id ? { ...row, status: 'CANCELLED' } : row)); toast.success('Booking cancelled', { description: 'Your seats have been returned.' }) } catch (error) { toast.error(error instanceof Error ? error.message : 'Could not cancel') } }
+  async function submitEvent(event: React.FormEvent<HTMLFormElement>) { event.preventDefault(); const form = event.currentTarget; const f = new FormData(form); try { const data = JSON.stringify({ eventCode: f.get('eventCode'), name: f.get('name'), venue: f.get('venue'), category: f.get('category'), dateTime: f.get('dateTime'), ticketPrice: Number(f.get('ticketPrice')), availableSeats: Number(f.get('availableSeats')) }); await api(editing ? `/api/events/${editing.id}` : '/api/events', { method: editing ? 'PUT' : 'POST', body: data }); setEvents(await api<EventItem[]>('/api/events')); toast.success(editing ? 'Event updated' : 'Event published'); setEditing(null); form.reset() } catch (error) { toast.error(error instanceof Error ? error.message : 'Could not save event') } }
+  async function addSeats(id: number) { const seats = Number(window.prompt('How many seats should be added?')); if (!Number.isInteger(seats) || seats < 1) return; try { await api(`/api/events/${id}/add-seats`, { method: 'POST', body: JSON.stringify({ seats }) }); setEvents(await api<EventItem[]>('/api/events')); toast.success('Seats added') } catch (error) { toast.error(error instanceof Error ? error.message : 'Could not add seats') } }
+  async function deleteEvent(id: number) { if (!window.confirm('Delete this event?')) return; try { await api(`/api/events/${id}`, { method: 'DELETE' }); setEvents(await api<EventItem[]>('/api/events')); toast.success('Event deleted') } catch (error) { toast.error(error instanceof Error ? error.message : 'Could not delete event') } }
+  function logout() { localStorage.removeItem('ticket-token'); localStorage.removeItem('ticket-email'); setEmail(''); setBookings([]); toast('You are signed out') }
+
+  return <div className="site-shell"><Toaster position="bottom-right" richColors closeButton />
+    <header className="topbar"><a className="wordmark" href="#top" onClick={() => setPage('discover')}><span className="mark"><Ticket size={17}/></span> good<span>times</span></a><nav><button className={page === 'discover' ? 'nav-link active' : 'nav-link'} onClick={() => setPage('discover')}>Discover</button><button className={page === 'tickets' ? 'nav-link active' : 'nav-link'} onClick={() => email ? setPage('tickets') : setAuthOpen(true)}>My tickets</button></nav><div className="top-actions"><span className="location"><MapPin size={15}/> Bengaluru <ChevronDown size={13}/></span><button className="icon-button" aria-label="Notifications" onClick={() => toast('You’re all caught up')}><Bell size={17}/></button>{email ? <button className="profile-chip" onClick={logout}><span className="avatar">{email[0]?.toUpperCase()}</span>{email.split('@')[0]}</button> : <button className="sign-in" onClick={() => setAuthOpen(true)}><UserRound size={15}/> Sign in</button>}</div></header>
+    {page === 'discover' && <><main id="top"><section className="hero"><div className="hero-copy"><div className="hero-kicker"><i/> YOUR CITY, OUT OF OFFICE</div><h1>Make room for<br/><em>good times.</em></h1><p>Small plans make big stories. Find the things worth stepping out for.</p><button className="hero-cta" onClick={() => document.getElementById('events')?.scrollIntoView({ behavior: 'smooth' })}>Find your next thing <ChevronRight size={16}/></button><div className="hero-social"><span className="avatar-stack"><i>R</i><i>M</i><i>A</i></span> Join 2,400+ people making plans</div></div><div className="hero-art"><img src={sample[0].image} alt="A crowd enjoying a live music performance"/><div className="art-tag"><span>✳</span><b>Worth leaving home for<small>Find your people out there</small></b></div><small className="art-index">A LOCAL FAVOURITE</small></div></section>
+      <div className="ticker"><div>LIVE MUSIC <i>✳</i> GOOD FOOD <i>✳</i> NEW PEOPLE <i>✳</i> SMALL JOYS <i>✳</i> LIVE MUSIC <i>✳</i></div></div>
+      <section id="events" className="events-section"><div className="section-heading"><div><div className="overline"><Compass size={14}/> THE CITY IS YOURS</div><h2>Find your kind of <em>weekend.</em></h2></div><span className="event-count">{String(visible.length).padStart(2, '0')} things to do</span></div><div className="filter-row"><label className="searchbox"><Search size={18}/><input placeholder="Try ‘live music’ or ‘pottery’" aria-label="Search events" value={query} onChange={e => setQuery(e.target.value)}/></label><div className="category-filters">{['All events','Music','Film','Community','Workshop'].map(tag => <button key={tag} className={category === tag ? 'filter-pill selected' : 'filter-pill'} onClick={() => setCategory(tag)}>{tag}</button>)}</div><label className="price-filter">Up to {priceLabel(priceCap)}<input type="range" min="0" max="5000" step="100" value={priceCap} aria-label="Maximum ticket price" onChange={e => setPriceCap(Number(e.target.value))}/></label><label className="date-filter">From<input type="date" aria-label="Start date" value={fromDate} onChange={e => setFromDate(e.target.value)}/></label><label className="date-filter">To<input type="date" aria-label="End date" value={toDate} onChange={e => setToDate(e.target.value)}/></label></div>{!connected && <p className="preview-note">Preview events · connect the backend to load live listings</p>}
+      {visible.length ? <div className="event-grid">{visible.map((item, index) => <article className={`event-card ${index === 0 ? 'featured-card' : ''}`} key={item.id}><div className="event-photo" style={{ backgroundColor: item.color }}><img loading="lazy" src={item.image} alt=""/><span className="event-category">{item.category}</span><button className="save-button" aria-label={`Save ${item.name}`} onClick={() => toast('Saved for later', { description: item.name })}>♡</button>{index === 0 && <span className="featured-label">A local favourite</span>}</div><div className="event-content"><div className="event-date"><CalendarDays size={14}/>{dateLabel(item.dateTime)}</div><h3>{item.name}</h3><p className="venue"><MapPin size={14}/>{item.venue}</p><div className="event-footer"><div><strong>{priceLabel(item.ticketPrice)}</strong><small>{item.availableSeats ? `${item.availableSeats} spots left` : 'Sold out'}</small></div><div className="booking-controls"><label className="sr-only" htmlFor={`qty-${item.id}`}>Tickets for {item.name}</label><select id={`qty-${item.id}`} value={count[item.id] || 1} onChange={e => setCount(current => ({ ...current, [item.id]: Number(e.target.value) }))} disabled={!item.availableSeats}>{[1,2,3,4].map(n => <option value={n} key={n}>{n} ticket{n > 1 ? 's' : ''}</option>)}</select><button className="book-button" disabled={!item.availableSeats || new Date(item.dateTime) < new Date()} onClick={() => book(item)}>{item.availableSeats ? 'Get tickets' : 'Sold out'}</button></div></div></div></article>)}</div> : <div className="empty-state"><span>✳</span><h3>No plans found (yet).</h3><p>Try another search or switch up the category.</p><button onClick={() => { setQuery(''); setCategory('All events') }}>Clear filters</button></div>}<div className="view-more"><span>Good things happen when you look around.</span><button onClick={() => toast('You’re all caught up on events')}>That’s everything <ChevronDown size={15}/></button></div></section>
+      <section className="host-callout"><div className="host-stamp">✳</div><div><span>FOR THE PEOPLE WHO MAKE IT HAPPEN</span><h2>Got a good thing<br/>going on?</h2><p>Bring your people together. We’ll help fill the room.</p></div><button onClick={() => email ? setPage('host') : setAuthOpen(true)}>Host an event <ChevronRight size={16}/></button></section></main></>}
+    {page === 'tickets' && <main className="content-page"><div className="overline">YOUR PLANS</div><h1>Good things <em>ahead.</em></h1><p className="page-intro">The moments you’ve made room for.</p>{bookings.length ? <div className="booking-list">{bookings.map(row => <article className="booking-row" key={row.id}><img src={row.event.image} alt=""/><div><span>{dateLabel(row.event.dateTime)}</span><h3>{row.event.name}</h3><p>{row.tickets} ticket · {priceLabel(row.totalPrice)}</p></div><b className={`status ${row.status.toLowerCase()}`}>{row.status}</b>{row.status === 'CONFIRMED' && new Date(row.event.dateTime) > new Date() && <button className="cancel-button" onClick={() => cancel(row.id)}>Cancel booking</button>}</article>)}</div> : <div className="empty-state"><span>✳</span><h3>Your calendar is wide open.</h3><p>Find a plan that feels like you and we’ll save your spot.</p><button className="book-button" onClick={() => setPage('discover')}>Explore events</button></div>}</main>}
+    {page === 'host' && <main className="content-page"><div className="overline">MAKE SOMETHING HAPPEN</div><h1>Host a <em>good time.</em></h1><p className="page-intro">Add the details and let your people find you.</p><form className="admin-form" onSubmit={submitEvent}><label>Event name<input name="name" required placeholder="A night worth remembering" defaultValue={editing?.name ?? ''}/></label><label>Event code<input name="eventCode" required placeholder="NIGHT-OUT-26" defaultValue={editing?.eventCode ?? ''}/></label><label>Venue<input name="venue" required placeholder="Venue and city" defaultValue={editing?.venue ?? ''}/></label><label>Category<select name="category" defaultValue={editing?.category ?? 'Music'}><option>Music</option><option>Film</option><option>Community</option><option>Workshop</option><option>Conference</option><option>Sports</option><option>Theatre</option></select></label><label>Date and time<input name="dateTime" type="datetime-local" required defaultValue={editing?.dateTime.slice(0,16) ?? ''}/></label><label>Ticket price (₹)<input name="ticketPrice" type="number" min="0" required defaultValue={editing?.ticketPrice ?? ''}/></label><label>Available seats<input name="availableSeats" type="number" min="0" required defaultValue={editing?.availableSeats ?? ''}/></label><button className="book-button">{editing ? 'Save changes' : 'Publish event'} <ChevronRight size={16}/></button>{editing && <button type="button" className="cancel-button" onClick={() => setEditing(null)}>Stop editing</button>}</form><h2 className="manage-title">Your event listings</h2><div className="manage-list">{events.map(item => <article className="manage-row" key={item.id}><div><b>{item.name}</b><small>{item.eventCode} · {item.availableSeats} seats left</small></div><div><button onClick={() => { setEditing(item); window.scrollTo({ top: 0, behavior: 'smooth' }) }}>Edit</button><button onClick={() => addSeats(item.id)}>Add seats</button><button className="danger-link" onClick={() => deleteEvent(item.id)}>Delete</button></div></article>)}</div></main>}
+    <footer className="footer"><a className="wordmark" href="#top"><span className="mark"><Ticket size={16}/></span> good<span>times</span></a><span>Find your people. Find your thing.</span><div><button onClick={() => toast(connected ? 'Connected to your event service' : 'Sample preview mode')}>{connected ? 'Live listings' : 'Preview mode'}</button><span>Made for going out © 2026</span></div></footer>
+    {authOpen && <div className="modal-backdrop" onMouseDown={e => { if (e.target === e.currentTarget) setAuthOpen(false) }}><section className="auth-modal" role="dialog" aria-modal="true" aria-labelledby="auth-title"><button className="modal-close" aria-label="Close" onClick={() => setAuthOpen(false)}>×</button><span className="auth-mark"><Ticket size={20}/></span><div className="overline">YOUR NEXT GOOD TIME</div><h2 id="auth-title">{register ? 'Come on in.' : 'You’re on the list.'}</h2><p>{register ? 'Create an account to start making plans.' : 'Sign in to pick up where the fun is.'}</p><form onSubmit={auth}><label>Email address<input type="email" autoComplete="email" required value={email} onChange={e => setEmail(e.target.value)} placeholder="you@example.com"/></label><label>Password<input type="password" minLength={8} autoComplete={register ? 'new-password' : 'current-password'} required value={password} onChange={e => setPassword(e.target.value)} placeholder="At least 8 characters"/></label><button className="book-button">{register ? 'Create account' : 'Sign in'} <ChevronRight size={16}/></button></form><button className="auth-switch" onClick={() => setRegister(!register)}>{register ? 'Already have an account? Sign in' : 'New around here? Create an account'}</button></section></div>}
+  </div>
+}
 export default App

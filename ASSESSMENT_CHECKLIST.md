@@ -1,0 +1,84 @@
+# Event Ticket Booking System Assessment Checklist
+
+Use this as the working completion tracker. Check an item only after the feature or deliverable is implemented and verified. The brief's later note says there is no fixed stack; the written brief's backend list does not name Java, so keep the written approval for Spring Boot with the submission.
+
+## Backend API and data
+
+- [x] Configure connection to a persistent database (not in-memory); local DB still needs provisioning documentation.
+- [x] Define and migrate the user, event, and booking schema.
+- [x] Store event ID, unique event code, name, venue, category, date/time, ticket price, and available seats.
+- [x] Register users and log them in.
+- [x] Secure protected endpoints with token-based authentication (JWT).
+- [x] Ensure public registration cannot grant admin privileges.
+- [x] `POST /api/auth/register`
+- [x] `POST /api/auth/login`
+- [x] `POST /api/events` — admin adds an event.
+- [x] `GET /api/events` — list upcoming events.
+- [x] `GET /api/events/search` — filter by name, venue, category, date range, and price range.
+- [x] `PUT /api/events/{id}` — admin updates an event.
+- [x] `DELETE /api/events/{id}` — admin deletes an event.
+- [x] `POST /api/events/{id}/book` — book requested ticket count and reduce seats.
+- [x] `POST /api/events/{id}/add-seats` — admin adds seats.
+- [x] `GET /api/bookings/me` — return the authenticated user's bookings.
+- [x] `POST /api/bookings/{id}/cancel` — booking owner cancels their booking.
+
+## Business rules
+
+- [x] Event codes are unique; duplicate codes on create and update return a clear error.
+- [x] Ticket quantity is a whole number of at least 1 and cannot exceed available seats.
+- [x] Invalid booking requests leave available seats unchanged.
+- [x] Past or already-started events cannot be booked.
+- [x] Successful booking records user, event, ticket count, booking-time ticket price, total, booking timestamp, and status (`confirmed` or `cancelled`).
+- [x] Cancellation is limited to the booking owner and allowed only before the event starts.
+- [x] Cancellation marks the booking cancelled and restores its seats.
+- [x] A cancelled booking cannot be cancelled again.
+- [x] Booking/cancellation seat updates use database transactions and row locks.
+
+## Frontend
+
+- [x] Build a responsive SPA using React, HTML5, CSS3, and Tailwind.
+- [x] Registration form.
+- [x] Login form.
+- [x] Homepage/dashboard showing upcoming events (sample preview is used until API is reachable).
+- [x] Search and filter UI for name, venue, category, date range, and maximum price.
+- [x] Booking UI lets the user choose ticket quantity.
+- [x] Disable booking for sold-out and already-started events.
+- [x] My Bookings page for the signed-in user.
+- [x] Show cancellation action only when cancellation is allowed.
+- [x] Admin UI to create, update, and delete events, and add seats (host route calls require an admin JWT).
+- [x] Responsive design with keyboard focus, reduced-motion support, empty states, and toast errors/success.
+- [ ] Capture screenshots of the finished application for the README.
+
+## TDD, quality, and Git
+
+- [ ] Follow a visible red-green-refactor sequence, especially for backend business logic.
+- [ ] Add meaningful automated tests with high coverage of core behavior and failure cases.
+- [ ] Include tests for auth, unique event code, ticket validation, no-past-event rule, booking totals, cancellation ownership/timing, double cancellation, and seat restoration/overselling.
+- [ ] Keep code readable, maintainable, and documented where needed; apply SOLID principles appropriately.
+- [ ] Commit frequently with descriptive messages that show the development progression.
+- [ ] Add the required AI co-author trailer to every AI-assisted commit, with an honest message body.
+
+## README and AI disclosure
+
+- [x] Explain the project and its current architecture.
+- [x] Document backend and frontend prerequisites, configuration, and local run instructions.
+- [ ] Include final application screenshots.
+- [ ] Include a test report with actual test results.
+- [x] Add a section titled exactly `My AI Usage`.
+- [ ] Name every AI tool used, describe how it was used, and reflect on its impact.
+- [ ] Be prepared to explain AI use and decisions in the interview.
+- [ ] Put every assessment AI chat history in root `prompts/` exactly as exported/saved, or provide public share links.
+- [ ] If a tool cannot export history, save the complete conversation in a clearly named file; do not summarize or edit it. Redact only credentials, personal information, and local file paths as permitted.
+
+## Submission
+
+- [ ] Confirm this is a fresh repository for this kata and its first commit postdates receipt of the assessment.
+- [ ] Submit either the public Git repository link or a Git bundle.
+- [ ] For a bundle: commit all work, create it with `git bundle create <your-full-name>.bundle --all`, and verify it with `git bundle verify <your-full-name>.bundle`.
+- [ ] Upload the bundle using the assessment's upload link, if submitting a bundle.
+- [ ] Optional: deploy the application and include its live URL.
+
+## Assessment integrity and stack note
+
+- [ ] Do not submit copied code from other repositories/developers. Disclose and get guidance on reuse if applicable.
+- [ ] The brief's core section lists Node.js/TypeScript, Python, or Ruby for the backend, while the later note says no fixed stack. Since this project uses Spring Boot, retain the written clarification/approval that Java is acceptable.
