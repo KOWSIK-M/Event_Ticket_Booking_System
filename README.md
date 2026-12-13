@@ -8,6 +8,7 @@ A full-stack event discovery and ticket booking application built for the Incuby
 - Theater-style seat map with available, selected, and booked seats.
 - REST API with JWT authentication and role-based access for administrators.
 - PostgreSQL persistence with Flyway migrations; booking inventory changes are transactional.
+- Auditable records capture creation and last-update timestamps plus the responsible actor across users, events, bookings, and individual booked seats.
 - Booking totals preserve the ticket price at booking time; cancellation restores seats when allowed.
 - GitHub Actions scheduled health ping for the Render API (setup described below).
 
@@ -77,7 +78,15 @@ The API rejects duplicate event codes, invalid ticket counts, sold-out or past e
 
 ## Database migrations
 
-Flyway migrations are in `booking/src/main/resources/db/migration`. They create the account, event, booking, and seat-booking schema. Schema changes should be added as new versioned migrations rather than editing migrations already applied to a shared database.
+Flyway migrations are in `booking/src/main/resources/db/migration`. They create the account, event, booking, and seat-booking schema. `V5__add_audit_fields.sql` adds audit metadata without rewriting previously applied migrations and backfills existing records as created by `system` at migration time. Schema changes should be added as new versioned migrations rather than editing migrations already applied to a shared database.
+
+## Code quality and data integrity
+
+- A shared JPA auditing base class keeps `created_at`, `updated_at`, `created_by`, and `updated_by` consistent across users, events, bookings, and booked-seat rows.
+- The audit actor comes from the authenticated Spring Security principal. System-created work without an authenticated principal is recorded as `system`.
+- Booked seats are modeled as auditable child entities, so seat-level changes are traceable instead of being stored as an untracked element collection.
+- Flyway owns schema evolution, while Hibernate validates the mapped schema at startup (`ddl-auto=validate`).
+- Existing API response DTOs remain unchanged; audit metadata stays internal to persistence.
 
 ## Verification
 
