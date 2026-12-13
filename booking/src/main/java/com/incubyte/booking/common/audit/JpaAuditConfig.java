@@ -1,5 +1,6 @@
 package com.incubyte.booking.common.audit;
 
+import java.util.Optional;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.data.domain.AuditorAware;
@@ -8,20 +9,19 @@ import org.springframework.security.authentication.AnonymousAuthenticationToken;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 
-import java.util.Optional;
-
 @Configuration
 @EnableJpaAuditing(auditorAwareRef = "auditorAware")
 public class JpaAuditConfig {
-    private static final String SYSTEM_ACTOR = "system";
+  private static final String SYSTEM_ACTOR = "system";
 
-    @Bean
-    AuditorAware<String> auditorAware() {
-        return () -> Optional.ofNullable(SecurityContextHolder.getContext().getAuthentication())
-                .filter(Authentication::isAuthenticated)
-                .filter(authentication -> !(authentication instanceof AnonymousAuthenticationToken))
-                .map(Authentication::getName)
-                .filter(name -> !name.isBlank())
-                .or(() -> Optional.of(SYSTEM_ACTOR));
-    }
+  @Bean
+  AuditorAware<String> auditorAware() {
+    return () ->
+        Optional.ofNullable(SecurityContextHolder.getContext().getAuthentication())
+            .filter(Authentication::isAuthenticated)
+            .filter(authentication -> !(authentication instanceof AnonymousAuthenticationToken))
+            .map(Authentication::getName)
+            .filter(name -> !name.isBlank())
+            .or(() -> Optional.of(SYSTEM_ACTOR));
+  }
 }

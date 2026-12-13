@@ -1,6 +1,6 @@
-import '@testing-library/jest-dom/vitest'
+import "@testing-library/jest-dom/vitest";
 
-Object.defineProperty(HTMLElement.prototype, 'scrollIntoView', {
+Object.defineProperty(HTMLElement.prototype, "scrollIntoView", {
   configurable: true,
   value: () => undefined,
-})
+});

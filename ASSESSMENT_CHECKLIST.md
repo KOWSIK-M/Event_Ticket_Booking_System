@@ -57,7 +57,7 @@ Use this as the working completion tracker. Check an item only after the feature
 - [x] Add meaningful automated tests for core behavior and failure cases (34 tests; coverage percentage has not been measured).
 - [x] Include tests for auth, unique event code, ticket validation, no-past-event rule, booking totals, cancellation ownership/timing, double cancellation, seat restoration, and over-capacity booking rejection.
 - [x] Add a concurrent booking stress test proving overselling cannot occur under simultaneous requests (10 requests for 5 seats; also verified it fails without the row lock).
-- [ ] Keep code readable, maintainable, and documented where needed; apply SOLID principles appropriately.
+- [ ] Keep code readable, maintainable, and documented where needed; apply SOLID principles appropriately (formatting is complete; responsibility review/refactoring remains in progress).
 - [x] Commit frequently with descriptive messages that show the development progression.
 - [ ] Add the required AI co-author trailer to every AI-assisted commit, with an honest message body.
 

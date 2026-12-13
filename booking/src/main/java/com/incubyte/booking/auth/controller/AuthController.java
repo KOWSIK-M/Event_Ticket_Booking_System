@@ -10,16 +10,25 @@ import org.springframework.web.bind.annotation.*;
 @RestController
 @RequestMapping("/api/auth")
 public class AuthController {
-    private final AuthService auth;
-    public AuthController(AuthService auth) { this.auth = auth; }
+  private final AuthService auth;
 
-    @PostMapping("/register")
-    @ResponseStatus(HttpStatus.CREATED)
-    public AuthResponse register(@Valid @RequestBody RegisterRequest request) { return auth.register(request); }
+  public AuthController(AuthService auth) {
+    this.auth = auth;
+  }
 
-    @PostMapping("/login")
-    public AuthResponse login(@Valid @RequestBody LoginRequest request) { return auth.login(request); }
+  @PostMapping("/register")
+  @ResponseStatus(HttpStatus.CREATED)
+  public AuthResponse register(@Valid @RequestBody RegisterRequest request) {
+    return auth.register(request);
+  }
 
-    @GetMapping("/me")
-    public AccountResponse currentAccount(Authentication authentication) { return auth.currentAccount(authentication.getName()); }
+  @PostMapping("/login")
+  public AuthResponse login(@Valid @RequestBody LoginRequest request) {
+    return auth.login(request);
+  }
+
+  @GetMapping("/me")
+  public AccountResponse currentAccount(Authentication authentication) {
+    return auth.currentAccount(authentication.getName());
+  }
 }
