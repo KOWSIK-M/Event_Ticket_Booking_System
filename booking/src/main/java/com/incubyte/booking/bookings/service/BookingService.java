@@ -1,13 +1,13 @@
 package com.incubyte.booking.bookings.service;
 
 import com.incubyte.booking.auth.repository.UserRepository;
-import com.incubyte.booking.bookings.dto.*;
+import com.incubyte.booking.bookings.dto.BookingResponse;
+import com.incubyte.booking.bookings.dto.SeatMapResponse;
 import com.incubyte.booking.bookings.entity.Booking;
 import com.incubyte.booking.bookings.repository.BookingRepository;
 import com.incubyte.booking.events.entity.Event;
 import com.incubyte.booking.events.repository.EventRepository;
 import java.time.LocalDateTime;
-import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
@@ -23,11 +23,17 @@ public class BookingService {
   private final BookingRepository bookings;
   private final EventRepository events;
   private final UserRepository users;
+  private final SeatMapService seatMaps;
 
-  public BookingService(BookingRepository bookings, EventRepository events, UserRepository users) {
+  public BookingService(
+      BookingRepository bookings,
+      EventRepository events,
+      UserRepository users,
+      SeatMapService seatMaps) {
     this.bookings = bookings;
     this.events = events;
     this.users = users;
+    this.seatMaps = seatMaps;
   }
 
   public BookingResponse book(Long eventId, int tickets, String email) {
@@ -50,7 +56,7 @@ public class BookingService {
     List<String> taken = bookings.findConfirmedSeatNumbersForEvent(eventId);
     int capacity =
         event.getAvailableSeats() + (int) bookings.countConfirmedTicketsForEvent(eventId);
-    Set<String> valid = seatLabels(capacity);
+    Set<String> valid = seatMaps.labelsForCapacity(capacity);
     List<String> seats =
         requestedSeats == null
             ? List.of()
@@ -84,31 +90,7 @@ public class BookingService {
 
   @Transactional(readOnly = true)
   public SeatMapResponse seatMap(Long eventId) {
-    Event event =
-        events
-            .findById(eventId)
-            .orElseThrow(
-                () -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Event not found"));
-    int capacity =
-        event.getAvailableSeats() + (int) bookings.countConfirmedTicketsForEvent(eventId);
-    int columns = 10;
-    List<String> taken = bookings.findConfirmedSeatNumbersForEvent(eventId);
-    List<SeatResponse> seats = new ArrayList<>();
-    for (String label : seatLabels(capacity)) {
-      int column = Integer.parseInt(label.replaceAll("\\D", ""));
-      String row = label.replaceAll("\\d", "");
-      seats.add(new SeatResponse(label, row, column, taken.contains(label)));
-    }
-    return new SeatMapResponse(eventId, (capacity + columns - 1) / columns, columns, seats);
-  }
-
-  private Set<String> seatLabels(int capacity) {
-    Set<String> labels = new java.util.LinkedHashSet<>();
-    for (int i = 0; i < capacity; i++) {
-      String row = "" + (char) ('A' + i / 10);
-      labels.add(row + (i % 10 + 1));
-    }
-    return labels;
+    return seatMaps.getForEvent(eventId);
   }
 
   @Transactional(readOnly = true)

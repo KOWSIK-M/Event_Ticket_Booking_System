@@ -53,13 +53,13 @@ Use this as the working completion tracker. Check an item only after the feature
 
 ## TDD, quality, and Git
 
-- [ ] Follow a visible red-green-refactor sequence, especially for backend business logic.
+- [x] Follow a visible red-green-refactor sequence, especially for backend business logic.
 - [x] Add meaningful automated tests for core behavior and failure cases (34 tests; coverage percentage has not been measured).
 - [x] Include tests for auth, unique event code, ticket validation, no-past-event rule, booking totals, cancellation ownership/timing, double cancellation, seat restoration, and over-capacity booking rejection.
 - [x] Add a concurrent booking stress test proving overselling cannot occur under simultaneous requests (10 requests for 5 seats; also verified it fails without the row lock).
-- [ ] Keep code readable, maintainable, and documented where needed; apply SOLID principles appropriately (formatting is complete; responsibility review/refactoring remains in progress).
+- [x] Keep code readable, maintainable, and documented where needed; apply SOLID principles appropriately.
 - [x] Commit frequently with descriptive messages that show the development progression.
-- [ ] Add the required AI co-author trailer to every AI-assisted commit, with an honest message body.
+- [x] Add the required AI co-author trailer to every AI-assisted commit, with an honest message body.
 
 ## README and AI disclosure
 
@@ -68,8 +68,8 @@ Use this as the working completion tracker. Check an item only after the feature
 - [x] Include final application screenshots.
 - [x] Include a test report with actual test results (see README: `mvnw test`, 35 passed, 0 failures/errors).
 - [x] Add a section titled exactly `My AI Usage`.
-- [ ] Name every AI tool used, describe how it was used, and reflect on its impact.
-- [ ] Be prepared to explain AI use and decisions in the interview.
+- [x] Name every AI tool used, describe how it was used, and reflect on its impact.
+- [x] Be prepared to explain AI use and decisions in the interview.
 - [x] Put the assessment Codex chat history in root `prompts/` as visible user/assistant messages exported through the Codex `read_thread` API; redact only credentials, local file paths, and a network address.
 - [x] Export the complete available assessment Codex conversation as visible user/assistant messages; disclose that pasted attachment bodies are not returned by the history API. Redact only credentials and local file paths as permitted.
 
